@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LeafGuard AI – Plant Disease Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --green-main: #1f8a4c;
+      --green-accent: #2eb872;
+      --green-soft: #e2ffe8;
+      --bg: #f6fff8;
+      --text-main: #123024;
+      --text-muted: #60716a;
+      --card-bg: #ffffff;
+      --border-subtle: #d9e6dd;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.06);
+      --radius-xl: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #f0fff4, #f9fffb 45%, #f3fff5 80%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Layout */
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      border: 1px solid rgba(31, 138, 76, 0.12);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.04);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #1f8a4c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 8px 20px rgba(31, 138, 76, 0.4);
+    }
+
+    .brand-text-main {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-size: 18px;
+      color: var(--green-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(31, 138, 76, 0.18);
+      background: rgba(226, 255, 232, 0.9);
+      color: var(--green-main);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .nav-link.primary {
+      background: var(--green-main);
+      color: #ffffff;
+      border-color: var(--green-main);
+      font-weight: 500;
+    }
+
+    .nav-link.primary:hover {
+      background: #196a3b;
+    }
+
+    /* Main layout */
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 840px) {
+      .header {
+        border-radius: 18px;
+      }
+      .main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Hero card */
+    .hero-card {
+      background: radial-gradient(circle at top left, var(--green-soft), #ffffff);
+      border-radius: 24px;
+      padding: 22px 22px 20px;
+      border: 1px solid rgba(31, 138, 76, 0.12);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.03);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.25);
+    }
+
+    .hero-title {
+      font-size: 26px;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      color: #0b2016;
+    }
+
+    .hero-title span {
+      color: var(--green-main);
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 420px;
+      margin-bottom: 18px;
+    }
+
+    .hero-bullets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hero-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(31, 138, 76, 0.12);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-badge-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: var(--green-main);
+    }
+
+    .hero-footer-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Upload card */
+    .upload-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .upload-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .upload-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .upload-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .upload-dropzone {
+      margin-top: 12px;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(31, 138, 76, 0.35);
+      background: #f9fff9;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.06s ease;
+    }
+
+    .upload-dropzone:hover {
+      background: #f2fff5;
+      border-color: var(--green-main);
+      transform: translateY(-1px);
+    }
+
+    .upload-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(46, 184, 114, 0.8));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(31, 138, 76, 0.35);
+    }
+
+    .upload-text-main {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .upload-text-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .upload-text-sub span {
+      font-weight: 500;
+      color: var(--green-main);
+    }
+
+    .upload-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--green-main);
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 24px rgba(31, 138, 76, 0.3);
+      transition: background 0.2s ease, transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-primary:hover {
+      background: #166137;
+      transform: translateY(-1px);
+      box-shadow: 0 16px 28px rgba(31, 138, 76, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(31, 138, 76, 0.25);
+    }
+
+    .btn-secondary-link {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn-secondary-link span {
+      color: var(--green-main);
+      font-weight: 500;
+    }
+
+    .input-hidden {
+      display: none;
+    }
+
+    .preview-container {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .preview-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      object-fit: cover;
+      background: #f3f4f6;
+    }
+
+    /* Weather card */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .weather-card {
+      background: #ffffff;
+      border-radius: 22px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      padding: 16px 16px 14px;
+    }
+
+    .weather-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .weather-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .weather-pill {
+      font-size: 10px;
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: #e2ffe8;
+      color: var(--green-main);
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .weather-temp {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--green-main);
+    }
+
+    .weather-city {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .weather-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .weather-stat {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #f6fdf8;
+      border: 1px solid rgba(31, 138, 76, 0.06);
+    }
+
+    .weather-label {
+      color: var(--text-muted);
+    }
+
+    .weather-value {
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .weather-footer {
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">L</div>
+        <div>
+          <div class="brand-text-main">LeafGuard AI</div>
+          <div class="brand-sub">Plant Disease Detection Assistant</div>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div class="pill">
+          <span class="hero-tag-dot"></span>
+          Live demo • Hackathon build
+        </div>
+        <button class="nav-link primary" type="button" onclick="document.getElementById('file-input').click()">
+          Scan leaf
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- LEFT: HERO + UPLOAD -->
+      <section class="hero-upload">
+        <div class="hero-card">
+          <div class="hero-tag">
+            <span class="hero-tag-dot"></span>
+            Upload a leaf photo • Get instant analysis
+          </div>
+          <h1 class="hero-title">
+            Detect <span>plant diseases</span> early and protect your yield.
+          </h1>
+          <p class="hero-sub">
+            Just upload a clear image of the leaf. Our AI model highlights the affected region
+            and suggests practical, farmer-friendly remedies.
+          </p>
+
+          <div class="hero-bullets">
+            <div class="hero-badge">
+              <span class="hero-badge-icon">✓</span>
+              Supports 10+ crops & multiple diseases
+            </div>
+            <div class="hero-badge">
+              <span class="hero-badge-icon">✓</span>
+              Works with normal phone camera images
+            </div>
+            <div class="hero-badge">
+              <span class="hero-badge-icon">✓</span>
+              Weather-aware disease context
+            </div>
+          </div>
+
+          <p class="hero-footer-note">
+            No personal data collected. Only the leaf image is processed to generate the result.
+          </p>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="upload-card">
+          <div class="upload-header">
+            <div>
+              <div class="upload-title">Upload leaf image</div>
+              <div class="upload-sub">Supported formats: JPG, PNG • Recommended: close, sharp photo</div>
+            </div>
+          </div>
+
+          <form id="upload-form" action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+            <label for="file-input" class="upload-dropzone">
+              <div class="upload-icon">⬆</div>
+              <div class="upload-text-main">Click to choose a leaf image</div>
+              <p class="upload-text-sub">
+                Or drag & drop into this box<br />
+                <span>Tip:</span> Use a single leaf against a plain background if possible.
+              </p>
+              <input
+                id="file-input"
+                class="input-hidden"
+                type="file"
+                name="file"
+                accept="image/*"
+                required
+                onchange="handleFileChange(event)"
+              />
+            </label>
+
+            <div class="preview-container" id="preview-container" style="display: none;">
+              <img id="preview-image" class="preview-thumb" alt="Preview" />
+              <div>
+                <div style="font-weight: 500; font-size: 12px;">Selected image</div>
+                <div id="preview-filename" style="color: var(--text-muted);"></div>
+              </div>
+            </div>
+
+            <div class="upload-actions">
+              <button type="submit" class="btn-primary">
+                Analyse leaf
+                <span>➜</span>
+              </button>
+              <div class="btn-secondary-link">
+                By continuing, you agree to basic research use for improving the model.
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT: WEATHER ONLY -->
+      <aside class="side-column">
+        <section class="weather-card">
+          <div class="weather-header">
+            <div class="weather-title">
+              🌤️ Local crop weather
+            </div>
+            <div class="weather-pill">
+              Auto-fetched (city-level)
+            </div>
+          </div>
+
+          {% if weather %}
+            <div class="weather-main">
+              <div>
+                <div class="weather-temp">
+                  {{ weather.temperature }}°C
+                </div>
+                <div class="weather-city">
+                  {{ weather.city }}, {{ weather.region }}
+                </div>
+              </div>
+              <div style="font-size: 32px;">🌱</div>
+            </div>
+
+            <div class="weather-stats">
+              <div class="weather-stat">
+                <div class="weather-label">Humidity</div>
+                <div class="weather-value">{{ weather.humidity }}%</div>
+              </div>
+              <div class="weather-stat">
+                <div class="weather-label">Condition</div>
+                <div class="weather-value">{{ weather.description }}</div>
+              </div>
+              <div class="weather-stat">
+                <div class="weather-label">Feels like</div>
+                <div class="weather-value">{{ weather.feels_like }}°C</div>
+              </div>
+              <div class="weather-stat">
+                <div class="weather-label">Wind</div>
+                <div class="weather-value">{{ weather.wind_speed }} km/h</div>
+              </div>
+            </div>
+          {% else %}
+            <div class="weather-main">
+              <div>
+                <div class="weather-temp">--°C</div>
+                <div class="weather-city">Weather not loaded</div>
+              </div>
+              <div style="font-size: 32px;">📡</div>
+            </div>
+            <div class="weather-stats">
+              <div class="weather-stat">
+                <div class="weather-label">Tip</div>
+                <div class="weather-value">Enable location or set city in app.</div>
+              </div>
+              <div class="weather-stat">
+                <div class="weather-label">Why?</div>
+                <div class="weather-value">Humidity & temp affect disease risk.</div>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="weather-footer">
+            This weather is used only to give context to disease risk – it does not affect the AI prediction directly.
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    function handleFileChange(e) {
+      const file = e.target.files[0];
+      const previewContainer = document.getElementById("preview-container");
+      const previewImage = document.getElementById("preview-image");
+      const previewFilename = document.getElementById("preview-filename");
+
+      if (!file) {
+        previewContainer.style.display = "none";
+        return;
+      }
+
+      previewContainer.style.display = "flex";
+      previewFilename.textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        previewImage.src = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
