@@ -34,7 +34,20 @@ combined_dataset/
 final_dataset/
 merged_dataset_30/
 static/gradcam/
+static/uploads/
+static/uploads/*
+static/uploads/**/*.jpg
+static/uploads/**/*.png
+static/uploads/**/*.jpeg
 efficientnet_finetuned.keras
+models/
+weights/
+logs/
+
+# Temporary and environment files
+.vscode/
+.ipynb_checkpoints/
+
 
 # VS Code
 .vscode/
